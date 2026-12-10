@@ -22,6 +22,8 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.liskovsoft.smartyoutubetv2.common.offline.OfflineMusicStore;
 import com.liskovsoft.smartyoutubetv2.common.offline.OfflineTrack;
 import com.liskovsoft.smartyoutubetv2.tv.R;
+import com.liskovsoft.smartyoutubetv2.common.cast.CastManager;
+import com.liskovsoft.smartyoutubetv2.tv.ui.mobile.cast.CastUi;
 
 import java.io.File;
 import java.util.ArrayList;
@@ -47,6 +49,7 @@ public class MobileDownloadsActivity extends AppCompatActivity {
     private TextView mDuration;
     private boolean mIsSeeking;
     private String mShownTrackId;
+    private CastUi mCastUi;
 
     private final Runnable mStoreListener = this::reloadTracks;
     private final Runnable mPlayerListener = this::updatePlayer;
@@ -75,6 +78,7 @@ public class MobileDownloadsActivity extends AppCompatActivity {
         mDuration = findViewById(R.id.mobile_player_duration);
 
         findViewById(R.id.mobile_back_button).setOnClickListener(v -> finish());
+        mCastUi = new CastUi(this, findViewById(R.id.mobile_cast_button), findViewById(R.id.mobile_cast_controller));
 
         RecyclerView list = findViewById(R.id.mobile_downloads_list);
         list.setLayoutManager(new LinearLayoutManager(this));
@@ -114,6 +118,7 @@ public class MobileDownloadsActivity extends AppCompatActivity {
     @Override
     protected void onStart() {
         super.onStart();
+        mCastUi.onStart();
         mStore.addListener(mStoreListener);
         OfflinePlayerService.addListener(mPlayerListener);
         reloadTracks();
@@ -124,6 +129,7 @@ public class MobileDownloadsActivity extends AppCompatActivity {
     @Override
     protected void onStop() {
         super.onStop();
+        mCastUi.onStop();
         mStore.removeListener(mStoreListener);
         OfflinePlayerService.removeListener(mPlayerListener);
         mHandler.removeCallbacks(mProgressTick);
@@ -138,6 +144,17 @@ public class MobileDownloadsActivity extends AppCompatActivity {
 
     private void play(int index) {
         if (index < 0 || index >= mTracks.size()) {
+            return;
+        }
+
+        if (mCastUi.isCasting()) {
+            // Connected to a TV: play the song there (it streams from YouTube)
+            OfflineTrack track = mTracks.get(index);
+            OfflinePlayerService service = OfflinePlayerService.getInstance();
+            if (service != null && service.isPlaying()) {
+                OfflinePlayerService.sendAction(this, OfflinePlayerService.actionToggle());
+            }
+            CastManager.instance(this).cast(track.videoId, null, 0, track.title, track.author);
             return;
         }
 

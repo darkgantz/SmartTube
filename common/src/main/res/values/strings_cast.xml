@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cast">Cast</string>
+    <string name="cast_to">Cast to</string>
+    <string name="cast_tv">TV</string>
+    <string name="cast_searching">Looking for TVs on your network…</string>
+    <string name="cast_none_found">No TVs found. Make sure the phone and the TV are on the same Wi-Fi, or link the TV with a code.</string>
+    <string name="cast_on_network">On your network</string>
+    <string name="cast_linked">Linked</string>
+    <string name="cast_link_with_code">Link with TV code</string>
+    <string name="cast_code_help">On the TV open YouTube → Settings → Link with TV code. In DarkGantzTube for TV: Settings → Remote control → Link device.</string>
+    <string name="cast_code_hint">Code shown on the TV</string>
+    <string name="cast_link">Link</string>
+    <string name="cast_cancel">Cancel</string>
+    <string name="cast_connecting">Connecting…</string>
+    <string name="cast_connected_to">Connected to %s</string>
+    <string name="cast_connect_failed">Couldn\'t connect to %s</string>
+    <string name="cast_disconnected_from">Disconnected from %s</string>
+    <string name="cast_wrong_code">Wrong or expired code</string>
+    <string name="cast_playing_on">Playing on %s</string>
+    <string name="cast_on">On %s</string>
+    <string name="cast_pick_video">Pick a video to play it on the TV</string>
+    <string name="cast_disconnect">Disconnect</string>
+    <string name="cast_stop">Stop video</string>
+    <string name="cast_forget">Forget this TV</string>
+    <string name="cast_forget_title">Forget %s?</string>
+    <string name="cast_play_pause">Play or pause</string>
+    <string name="cast_next">Next</string>
+</resources>

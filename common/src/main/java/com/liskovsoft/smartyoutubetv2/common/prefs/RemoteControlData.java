@@ -124,15 +124,19 @@ public class RemoteControlData extends DataChangeBase {
 
         String[] split = Helpers.splitData(data);
 
+        // DarkGantzTube on a TV: show up in the phone's cast list (DIAL) and accept "Link with TV code" out of the box
+        boolean castTargetByDefault = mContext.getPackageName().startsWith("uy.darkgantz")
+                && !com.liskovsoft.smartyoutubetv2.common.misc.MobileUiHelper.isMobileUi(mContext);
+
         // null
         // null
-        mIsDeviceLinkEnabled = Helpers.parseBoolean(split, 2, false);
+        mIsDeviceLinkEnabled = Helpers.parseBoolean(split, 2, castTargetByDefault);
         mIsFinishOnDisconnectEnabled = Helpers.parseBoolean(split, 3, false);
         mIsConnectMessagesEnabled = Helpers.parseBoolean(split, 4, false);
         mIsRemoteHistoryDisabled = Helpers.parseBoolean(split, 5, false);
         mLastVideo = Helpers.parseItem(split, 6, Video::fromString);
         mIsConnectedBefore = Helpers.parseBoolean(split, 7, false);
-        mIsDialEnabled = Helpers.parseBoolean(split, 8, false);
+        mIsDialEnabled = Helpers.parseBoolean(split, 8, castTargetByDefault);
         mDialUdn = Helpers.parseStr(split, 9);
     }
 

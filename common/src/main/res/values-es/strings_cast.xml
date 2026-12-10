@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cast">Transmitir</string>
+    <string name="cast_to">Transmitir a</string>
+    <string name="cast_tv">TV</string>
+    <string name="cast_searching">Buscando TVs en tu red…</string>
+    <string name="cast_none_found">No se encontraron TVs. Verifica que el celular y la TV estén en el mismo Wi-Fi, o vincula la TV con un código.</string>
+    <string name="cast_on_network">En tu red</string>
+    <string name="cast_linked">Vinculada</string>
+    <string name="cast_link_with_code">Vincular con código de TV</string>
+    <string name="cast_code_help">En la TV abre YouTube → Configuración → Vincular con código de TV. En DarkGantzTube para TV: Ajustes → Remote control → Link device.</string>
+    <string name="cast_code_hint">Código que muestra la TV</string>
+    <string name="cast_link">Vincular</string>
+    <string name="cast_cancel">Cancelar</string>
+    <string name="cast_connecting">Conectando…</string>
+    <string name="cast_connected_to">Conectado a %s</string>
+    <string name="cast_connect_failed">No se pudo conectar a %s</string>
+    <string name="cast_disconnected_from">Desconectado de %s</string>
+    <string name="cast_wrong_code">Código incorrecto o vencido</string>
+    <string name="cast_playing_on">Reproduciendo en %s</string>
+    <string name="cast_on">En %s</string>
+    <string name="cast_pick_video">Elige un video para verlo en la TV</string>
+    <string name="cast_disconnect">Desconectar</string>
+    <string name="cast_stop">Detener video</string>
+    <string name="cast_forget">Olvidar esta TV</string>
+    <string name="cast_forget_title">¿Olvidar %s?</string>
+    <string name="cast_play_pause">Reproducir o pausar</string>
+    <string name="cast_next">Siguiente</string>
+</resources>

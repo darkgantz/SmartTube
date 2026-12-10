@@ -35,6 +35,8 @@ import com.liskovsoft.smartyoutubetv2.tv.ui.mobile.common.RowsAdapter;
 import com.liskovsoft.smartyoutubetv2.tv.ui.mobile.common.SettingsListAdapter;
 import com.liskovsoft.smartyoutubetv2.tv.ui.mobile.common.VideoListAdapter;
 import com.liskovsoft.smartyoutubetv2.tv.ui.mobile.offline.MobileDownloadsActivity;
+import com.liskovsoft.smartyoutubetv2.common.cast.CastManager;
+import com.liskovsoft.smartyoutubetv2.tv.ui.mobile.cast.CastUi;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -70,6 +72,7 @@ public class MobileBrowseActivity extends LeanbackActivity implements BrowseView
     private VideoListAdapter mChannelAdapter;
     private RowsAdapter mRowsAdapter;
     private SettingsListAdapter mSettingsAdapter;
+    private CastUi mCastUi;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -106,6 +109,8 @@ public class MobileBrowseActivity extends LeanbackActivity implements BrowseView
 
     private void setupUi() {
         styleAppTitle();
+
+        mCastUi = new CastUi(this, findViewById(R.id.mobile_cast_button), findViewById(R.id.mobile_cast_controller));
 
         findViewById(R.id.mobile_downloads_button).setVisibility(
                 com.liskovsoft.smartyoutubetv2.common.offline.OfflineMusicManager.ENABLED ? View.VISIBLE : View.GONE);
@@ -167,9 +172,27 @@ public class MobileBrowseActivity extends LeanbackActivity implements BrowseView
 
     // ---------------- Video callbacks ----------------
 
+    /**
+     * While connected to a TV, a tap on a video plays it there (like the YouTube app).
+     */
+    private boolean castIfConnected(Video item) {
+        if (mCastUi == null || !mCastUi.isCasting() || item == null || item.videoId == null
+                || item.isChannel() || item.isPlaylistAsChannel()) {
+            return false;
+        }
+
+        CastManager.instance(this).cast(item.videoId, item.playlistId, item.playlistIndex, item.getTitle(), item.getAuthor());
+        return true;
+    }
+
+
     private final VideoListAdapter.Callback mVideoCallback = new VideoListAdapter.Callback() {
         @Override
         public void onItemClicked(Video item) {
+            if (castIfConnected(item)) {
+                return;
+            }
+
             mPresenter.onVideoItemSelected(item);
             mPresenter.onVideoItemClicked(item);
         }
@@ -561,6 +584,7 @@ public class MobileBrowseActivity extends LeanbackActivity implements BrowseView
     @Override
     protected void onResume() {
         super.onResume();
+        mCastUi.onStart();
 
         if (!mIsFirstResume) {
             mPresenter.onViewResumed();
@@ -572,6 +596,7 @@ public class MobileBrowseActivity extends LeanbackActivity implements BrowseView
     @Override
     protected void onPause() {
         super.onPause();
+        mCastUi.onStop();
 
         mPresenter.onViewPaused();
     }
