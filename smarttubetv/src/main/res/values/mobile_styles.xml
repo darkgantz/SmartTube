@@ -26,6 +26,8 @@
         <item name="android:navigationBarColor">@color/mobile_background</item>
         <item name="android:textColorPrimary">@color/mobile_on_background</item>
         <item name="android:textColorSecondary">@color/mobile_secondary_text</item>
+        <!-- Read by the shared TV code (LeanbackActivity -> UriBackgroundManager) -->
+        <item name="shelfBackground">@color/mobile_background</item>
     </style>
 
     <style name="MobileRoundedCorners">

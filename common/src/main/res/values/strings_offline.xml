@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- DarkGantzTube: offline music -->
+<resources>
+    <string name="offline_download_audio">Download audio (offline)</string>
+    <string name="offline_download_queued">Downloading audio: %s</string>
+    <string name="offline_download_done">Downloaded: %s</string>
+    <string name="offline_download_failed">Download failed: %s</string>
+    <string name="offline_already_downloaded">Already downloaded: %s</string>
+    <string name="offline_no_audio_stream">No downloadable audio stream for this video</string>
+    <string name="offline_downloads">Downloads</string>
+    <string name="offline_downloads_empty">No downloads yet.\n\nLong press a video and choose \"Download audio (offline)\".</string>
+    <string name="offline_delete_title">Delete download?</string>
+    <string name="offline_delete">Delete</string>
+    <string name="offline_cancel">Cancel</string>
+    <string name="offline_channel_downloads">Downloads</string>
+    <string name="offline_channel_player">Offline player</string>
+    <string name="offline_play">Play</string>
+    <string name="offline_pause">Pause</string>
+    <string name="offline_next">Next</string>
+    <string name="offline_previous">Previous</string>
+    <string name="offline_back">Back</string>
+</resources>

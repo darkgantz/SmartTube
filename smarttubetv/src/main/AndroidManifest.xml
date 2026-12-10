@@ -21,6 +21,8 @@
     <uses-permission android:name="android.permission.CHANGE_WIFI_MULTICAST_STATE" />
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+    <!-- Offline player: keep playing with the screen off -->
+    <uses-permission android:name="android.permission.WAKE_LOCK"/>
 
     <uses-sdk tools:overrideLibrary="
         androidx.leanback.preference,
@@ -186,6 +188,18 @@
             android:configChanges="screenSize|smallestScreenSize|screenLayout|orientation|layoutDirection"
             android:screenOrientation="unspecified"
             android:theme="@style/Theme.SmartTube.Mobile"/>
+
+        <!-- Offline music (phone interface) -->
+        <activity
+            android:name="com.liskovsoft.smartyoutubetv2.tv.ui.mobile.offline.MobileDownloadsActivity"
+            android:exported="false"
+            android:configChanges="screenSize|smallestScreenSize|screenLayout|orientation|layoutDirection"
+            android:theme="@style/Theme.SmartTube.Mobile"/>
+
+        <service
+            android:name="com.liskovsoft.smartyoutubetv2.tv.ui.mobile.offline.OfflinePlayerService"
+            android:exported="false"
+            android:foregroundServiceType="mediaPlayback"/>
 
         <activity
             android:name="com.liskovsoft.smartyoutubetv2.tv.ui.channel.ChannelActivity"

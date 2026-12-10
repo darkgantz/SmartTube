@@ -8,6 +8,8 @@ import com.liskovsoft.mediaserviceinterfaces.data.MediaGroup;
 import com.liskovsoft.mediaserviceinterfaces.data.PlaylistInfo;
 import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.sharedutils.helpers.MessageHelpers;
+import com.liskovsoft.smartyoutubetv2.common.misc.MobileUiHelper;
+import com.liskovsoft.smartyoutubetv2.common.offline.OfflineMusicManager;
 import com.liskovsoft.sharedutils.mylogger.Log;
 import com.liskovsoft.sharedutils.rx.RxHelper;
 import com.liskovsoft.smartyoutubetv2.common.R;
@@ -190,6 +192,8 @@ public class VideoMenuPresenter extends BaseMenuPresenter {
             }
         }
 
+        appendDownloadAudioButton();
+
         if (!mDialogPresenter.isEmpty()) {
             String title = mVideo != null ? mVideo.getTitle() : null;
             // No need to add author because: 1) This could be a channel card. 2) This info isn't so important.
@@ -210,6 +214,8 @@ public class VideoMenuPresenter extends BaseMenuPresenter {
                 menuAction.run();
             }
         }
+
+        appendDownloadAudioButton();
 
         if (!mDialogPresenter.isEmpty()) {
             String title = mVideo != null ? mVideo.getTitle() : null;
@@ -657,6 +663,23 @@ public class VideoMenuPresenter extends BaseMenuPresenter {
                                 CommentsController controller = new CommentsController(getContext(), metadata);
                                 controller.onButtonClicked(R.id.action_chat, PlayerUI.BUTTON_ON);
                             });
+                        }
+                ));
+    }
+
+    /**
+     * DarkGantzTube: save the audio for offline listening (phone interface only, the TV has no offline player)
+     */
+    private void appendDownloadAudioButton() {
+        if (!OfflineMusicManager.ENABLED || mVideo == null || mVideo.videoId == null || mVideo.isLive || mVideo.isUpcoming || !MobileUiHelper.isMobileUi(getContext())) {
+            return;
+        }
+
+        mDialogPresenter.appendSingleButton(
+                UiOptionItem.from(getContext().getString(R.string.offline_download_audio),
+                        optionItem -> {
+                            OfflineMusicManager.instance(getContext()).download(mVideo);
+                            mDialogPresenter.closeDialog();
                         }
                 ));
     }

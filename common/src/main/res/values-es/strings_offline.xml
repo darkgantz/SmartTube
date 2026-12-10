@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- DarkGantzTube: música sin conexión -->
+<resources>
+    <string name="offline_download_audio">Descargar audio (sin conexión)</string>
+    <string name="offline_download_queued">Descargando audio: %s</string>
+    <string name="offline_download_done">Descargado: %s</string>
+    <string name="offline_download_failed">No se pudo descargar: %s</string>
+    <string name="offline_already_downloaded">Ya está descargado: %s</string>
+    <string name="offline_no_audio_stream">Este video no tiene una pista de audio descargable</string>
+    <string name="offline_downloads">Descargas</string>
+    <string name="offline_downloads_empty">Todavía no hay descargas.\n\nMantén presionado un video y elige \"Descargar audio (sin conexión)\".</string>
+    <string name="offline_delete_title">¿Borrar la descarga?</string>
+    <string name="offline_delete">Borrar</string>
+    <string name="offline_cancel">Cancelar</string>
+    <string name="offline_channel_downloads">Descargas</string>
+    <string name="offline_channel_player">Reproductor sin conexión</string>
+    <string name="offline_play">Reproducir</string>
+    <string name="offline_pause">Pausa</string>
+    <string name="offline_next">Siguiente</string>
+    <string name="offline_previous">Anterior</string>
+    <string name="offline_back">Volver</string>
+</resources>

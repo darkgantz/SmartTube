@@ -37,6 +37,14 @@
             android:textStyle="bold" />
 
         <ImageButton
+            android:id="@+id/mobile_downloads_button"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/offline_downloads"
+            android:src="@drawable/mobile_ic_download" />
+
+        <ImageButton
             android:id="@+id/mobile_search_button"
             android:layout_width="48dp"
             android:layout_height="48dp"

@@ -1,5 +1,6 @@
 package com.liskovsoft.smartyoutubetv2.tv.ui.mobile.browse;
 
+import android.content.Intent;
 import android.content.res.Configuration;
 import android.os.Bundle;
 import android.os.Handler;
@@ -33,6 +34,7 @@ import com.liskovsoft.smartyoutubetv2.tv.ui.common.LeanbackActivity;
 import com.liskovsoft.smartyoutubetv2.tv.ui.mobile.common.RowsAdapter;
 import com.liskovsoft.smartyoutubetv2.tv.ui.mobile.common.SettingsListAdapter;
 import com.liskovsoft.smartyoutubetv2.tv.ui.mobile.common.VideoListAdapter;
+import com.liskovsoft.smartyoutubetv2.tv.ui.mobile.offline.MobileDownloadsActivity;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -105,6 +107,10 @@ public class MobileBrowseActivity extends LeanbackActivity implements BrowseView
     private void setupUi() {
         styleAppTitle();
 
+        findViewById(R.id.mobile_downloads_button).setVisibility(
+                com.liskovsoft.smartyoutubetv2.common.offline.OfflineMusicManager.ENABLED ? View.VISIBLE : View.GONE);
+        findViewById(R.id.mobile_downloads_button).setOnClickListener(v ->
+                startActivity(new Intent(this, MobileDownloadsActivity.class)));
         findViewById(R.id.mobile_search_button).setOnClickListener(v -> SearchPresenter.instance(this).startSearch(null));
 
         mRefresh.setColorSchemeResources(R.color.mobile_primary);
@@ -303,6 +309,9 @@ public class MobileBrowseActivity extends LeanbackActivity implements BrowseView
 
         BrowseSection section = mSections.get(index);
         mCurrentSectionId = section.getId();
+
+        // The section may be picked by the app (boot section) before the tabs are laid out: bring it into view
+        mTabs.post(() -> mTabs.setScrollPosition(index, 0f, true));
 
         switchMode(section);
 
