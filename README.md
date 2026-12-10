@@ -42,8 +42,9 @@ Se instala aparte de SmartTube (no lo reemplaza).
 - Interfaz para celular: pestañas de secciones, feed de videos, deslizar para refrescar, carga infinita, filas horizontales, Shorts y canales.
 - Identidad DarkGantz Lab: nombre, ícono, banner de TV y colores.
 - Paquete propio (`uy.darkgantz.tube`): convive con SmartTube y no recibe sus actualizaciones automáticas.
+- **Música sin conexión** (celular): mantené apretado un video → *Descargar audio*. Se guarda en la app y se escucha desde el botón de descargas (⬇) arriba a la derecha, aunque no tengas red, con controles en la notificación y la pantalla apagada.
 
-En desarrollo: reproductor, búsqueda y menús táctiles, y descarga de música para escuchar sin conexión.
+En desarrollo: reproductor, búsqueda y menús táctiles.
 
 ## Compilar
 

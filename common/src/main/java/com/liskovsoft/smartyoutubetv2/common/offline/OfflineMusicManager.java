@@ -40,13 +40,13 @@ import okhttp3.ResponseBody;
  */
 public class OfflineMusicManager {
     /**
-     * YouTube currently serves audio only through SABR (no direct URLs), which this downloader can't read yet.
-     * Entry points stay hidden until a SABR download path exists.
+     * Shows the download entry points (phone interface only).
      */
-    public static final boolean ENABLED = false;
+    public static final boolean ENABLED = true;
 
     private static final String TAG = OfflineMusicManager.class.getSimpleName();
     public static final String CHANNEL_ID = "offline_downloads";
+    private static final int MAX_ATTEMPTS = 3;
     private static final long CHUNK_SIZE = 9_500_000; // bytes per request
     private static final int NOTIFICATION_ID_BASE = 41_000;
     private static OfflineMusicManager sInstance;
@@ -109,35 +109,73 @@ public class OfflineMusicManager {
         File temp = null;
 
         try {
-            MediaItemFormatInfo formatInfo = YouTubeServiceManager.instance().getMediaItemService().getFormatInfo(videoId);
-
-            if (formatInfo == null || formatInfo.isUnplayable()) {
-                String reason = formatInfo != null ? formatInfo.getPlayabilityReason() : null;
-                throw new IOException(reason != null ? reason : mContext.getString(R.string.offline_no_audio_stream));
-            }
-
-            MediaFormat format = pickAudioFormat(formatInfo.getAdaptiveFormats());
-
-            if (format == null) {
-                Log.e(TAG, "No audio url for %s. sabr=%s dash=%s urlFormats=%s formats=%s", videoId,
-                        formatInfo.containsSabrFormats(), formatInfo.containsDashFormats(), formatInfo.containsUrlFormats(),
-                        describeFormats(formatInfo.getAdaptiveFormats()));
-                throw new IOException(mContext.getString(R.string.offline_no_audio_stream));
-            }
-
-            if (title == null || title.equals(videoId)) {
-                title = formatInfo.getTitle();
-            }
-            if (author == null) {
-                author = formatInfo.getAuthor();
-            }
-
             OfflineMusicStore store = OfflineMusicStore.instance(mContext);
-            String extension = format.getMimeType().startsWith("audio/webm") ? ".webm" : ".m4a";
-            File audioFile = new File(store.getDir(), videoId + extension);
-            temp = new File(store.getDir(), videoId + extension + ".part");
+            MediaItemFormatInfo formatInfo = null;
+            MediaFormat format = null;
+            String mimeType = "audio/mp4";
+            File audioFile = null;
+            long size = 0;
+            long durationMs = 0;
+            IOException lastError = null;
 
-            long size = downloadFile(format.getUrl(), parseLong(format.getClen()), temp, notificationId, notification);
+            for (int attempt = 1; attempt <= MAX_ATTEMPTS && audioFile == null; attempt++) {
+                if (attempt > 1) {
+                    Thread.sleep(2_000L * attempt);
+                }
+
+                try {
+                    // Fresh info each attempt: YouTube may answer differently (bot check, expired SABR session)
+                    formatInfo = YouTubeServiceManager.instance().getMediaItemService().getFormatInfo(videoId);
+
+                    if (formatInfo == null || formatInfo.isUnplayable()) {
+                        String reason = formatInfo != null ? formatInfo.getPlayabilityReason() : null;
+                        throw new IOException(reason != null ? reason : mContext.getString(R.string.offline_no_audio_stream));
+                    }
+
+                    if (title == null || title.equals(videoId)) {
+                        title = formatInfo.getTitle();
+                    }
+                    if (author == null) {
+                        author = formatInfo.getAuthor();
+                    }
+
+                    format = pickAudioFormat(formatInfo.getAdaptiveFormats());
+
+                    if (format != null) { // direct link
+                        mimeType = format.getMimeType();
+                        String extension = mimeType.startsWith("audio/webm") ? ".webm" : ".m4a";
+                        temp = new File(store.getDir(), videoId + extension + ".part");
+                        size = downloadFile(format.getUrl(), parseLong(format.getClen()), temp, notificationId, notification);
+                        durationMs = formatInfo.getMediaDurationMs();
+                        audioFile = new File(store.getDir(), videoId + extension);
+                    } else if (formatInfo.containsSabrFormats()) {
+                        temp = new File(store.getDir(), videoId + ".m4a.part");
+                        durationMs = new SabrAudioDownloader(mContext).download(formatInfo, temp, (doneMs, totalMs) -> {
+                            if (totalMs > 0) {
+                                showNotification(notificationId, notification.setProgress(100, (int) Math.min(100, doneMs * 100 / totalMs), false));
+                            }
+                        });
+                        size = temp.length();
+                        audioFile = new File(store.getDir(), videoId + ".m4a");
+                    } else {
+                        Log.e(TAG, "No audio for %s. dash=%s urlFormats=%s formats=%s", videoId,
+                                formatInfo.containsDashFormats(), formatInfo.containsUrlFormats(),
+                                describeFormats(formatInfo.getAdaptiveFormats()));
+                        throw new IOException(mContext.getString(R.string.offline_no_audio_stream));
+                    }
+                } catch (IOException e) {
+                    Log.e(TAG, "Attempt %s for %s failed: %s", attempt, videoId, e.getMessage());
+                    lastError = e;
+                    if (temp != null && temp.exists()) {
+                        //noinspection ResultOfMethodCallIgnored
+                        temp.delete();
+                    }
+                }
+            }
+
+            if (audioFile == null) {
+                throw lastError != null ? lastError : new IOException(mContext.getString(R.string.offline_no_audio_stream));
+            }
 
             if (audioFile.exists() && !audioFile.delete()) {
                 throw new IOException("Can't replace " + audioFile);
@@ -150,7 +188,7 @@ public class OfflineMusicManager {
 
             store.add(new OfflineTrack(videoId, title, author, audioFile.getAbsolutePath(),
                     thumbnail != null ? thumbnail.getAbsolutePath() : null,
-                    format.getMimeType(), size, formatInfo.getMediaDurationMs(), System.currentTimeMillis()));
+                    mimeType, size, durationMs > 0 ? durationMs : formatInfo.getMediaDurationMs(), System.currentTimeMillis()));
 
             showNotification(notificationId, createNotification(mContext.getString(R.string.offline_download_done, title))
                     .setOngoing(false).setAutoCancel(true));
