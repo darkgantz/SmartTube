@@ -74,7 +74,7 @@ public class MotherActivity extends FragmentActivity {
         Log.d(TAG, "Starting %s...", this.getClass().getSimpleName());
 
         mIsOculusQuestFixEnabled = PlayerTweaksData.instance(this).isOculusQuestFixEnabled();
-        mIsFullscreenModeEnabled = GeneralData.instance(this).isFullscreenModeEnabled();
+        mIsFullscreenModeEnabled = GeneralData.instance(this).isFullscreenModeEnabled() && isFullscreenModeSupported();
 
         initDpi();
         initTheme();
@@ -257,6 +257,13 @@ public class MotherActivity extends FragmentActivity {
         }
     }
 
+    /**
+     * Activities of the phone interface keep the status and navigation bars visible.
+     */
+    protected boolean isFullscreenModeSupported() {
+        return true;
+    }
+
     private void initDpi() {
         getResources().getDisplayMetrics().setTo(getDisplayMetrics(this));
     }
@@ -268,6 +275,13 @@ public class MotherActivity extends FragmentActivity {
             // NOTE: Don't replace with getResources().getDisplayMetrics(). Shows wrong metrics here!
             DisplayMetrics displayMetrics = new DisplayMetrics();
             getWindowManager().getDefaultDisplay().getMetrics(displayMetrics);
+
+            // Phone interface: keep the device's own density, so layouts follow the system display and font size
+            if (MobileUiHelper.isMobileUi(context)) {
+                sCachedDisplayMetrics = displayMetrics;
+                return sCachedDisplayMetrics;
+            }
+
             float uiScale = MainUIData.instance(context).getUIScale();
             // Take into the account screen orientation (e.g. when running on phone)
             int widthPixels = Math.max(displayMetrics.widthPixels, displayMetrics.heightPixels);

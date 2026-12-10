@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Phone interface (ui/mobile) -->
+<resources>
+    <color name="mobile_background">#0F0F0F</color>
+    <color name="mobile_surface">#1C1C1C</color>
+    <color name="mobile_primary">#FF3D3D</color>
+    <color name="mobile_on_background">#F1F1F1</color>
+    <color name="mobile_secondary_text">#AAAAAA</color>
+    <color name="mobile_badge_background">#CC000000</color>
+    <color name="mobile_badge_live">#E62117</color>
+
+    <style name="Theme.SmartTube.Mobile" parent="Theme.MaterialComponents.NoActionBar">
+        <item name="colorPrimary">@color/mobile_primary</item>
+        <item name="colorPrimaryVariant">@color/mobile_primary</item>
+        <item name="colorSecondary">@color/mobile_primary</item>
+        <item name="colorAccent">@color/mobile_primary</item>
+        <item name="colorSurface">@color/mobile_surface</item>
+        <item name="colorOnSurface">@color/mobile_on_background</item>
+        <item name="android:colorBackground">@color/mobile_background</item>
+        <item name="android:windowBackground">@color/mobile_background</item>
+        <item name="android:statusBarColor">@color/mobile_background</item>
+        <item name="android:navigationBarColor">@color/mobile_background</item>
+        <item name="android:textColorPrimary">@color/mobile_on_background</item>
+        <item name="android:textColorSecondary">@color/mobile_secondary_text</item>
+    </style>
+
+    <style name="MobileRoundedCorners">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">12dp</item>
+    </style>
+
+    <style name="MobileCircle">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">50%</item>
+    </style>
+</resources>

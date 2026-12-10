@@ -179,6 +179,14 @@
             android:configChanges="screenSize|smallestScreenSize|screenLayout|orientation|layoutDirection"
             android:screenOrientation="unspecified"/>
 
+        <!-- Phone interface: used instead of BrowseActivity on touch devices that aren't TVs -->
+        <activity
+            android:name="com.liskovsoft.smartyoutubetv2.tv.ui.mobile.browse.MobileBrowseActivity"
+            android:launchMode="singleInstance"
+            android:configChanges="screenSize|smallestScreenSize|screenLayout|orientation|layoutDirection"
+            android:screenOrientation="unspecified"
+            android:theme="@style/Theme.SmartTube.Mobile"/>
+
         <activity
             android:name="com.liskovsoft.smartyoutubetv2.tv.ui.channel.ChannelActivity"
             android:launchMode="singleInstance"
