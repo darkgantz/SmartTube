@@ -8,6 +8,7 @@ import com.liskovsoft.sharedutils.mylogger.Log;
 
 import org.json.JSONArray;
 import org.json.JSONException;
+import org.json.JSONObject;
 
 import java.io.File;
 import java.io.FileOutputStream;
@@ -15,27 +16,46 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 import java.util.concurrent.CopyOnWriteArrayList;
 
 /**
- * Downloaded tracks: files live in the app's private storage (removed with the app),
- * the list is kept in a small JSON index next to them.
+ * Downloaded songs and videos, and the user's offline playlists: files live in the app's private storage
+ * (removed with the app), the lists are kept in small JSON files next to them.
  */
 public class OfflineMusicStore {
     private static final String TAG = OfflineMusicStore.class.getSimpleName();
     private static final String DIR_NAME = "offline_music";
     private static final String INDEX_NAME = "index.json";
+    private static final String PLAYLISTS_NAME = "playlists.json";
     private static OfflineMusicStore sInstance;
     private final File mDir;
     private final List<OfflineTrack> mTracks = new ArrayList<>();
+    private final List<OfflinePlaylist> mPlaylists = new ArrayList<>();
     private final List<Runnable> mListeners = new CopyOnWriteArrayList<>();
     private final Handler mMainHandler = new Handler(Looper.getMainLooper());
+
+    /**
+     * A playlist made by the user from downloads. Items are track keys, see {@link OfflineTrack#getKey()}.
+     */
+    public static class OfflinePlaylist {
+        public final String id;
+        public final String name;
+        public final List<String> keys;
+
+        OfflinePlaylist(String id, String name, List<String> keys) {
+            this.id = id;
+            this.name = name;
+            this.keys = keys;
+        }
+    }
 
     private OfflineMusicStore(Context context) {
         mDir = new File(context.getFilesDir(), DIR_NAME);
         //noinspection ResultOfMethodCallIgnored
         mDir.mkdirs();
         load();
+        loadPlaylists();
     }
 
     public static synchronized OfflineMusicStore instance(Context context) {
@@ -50,6 +70,8 @@ public class OfflineMusicStore {
         return mDir;
     }
 
+    // ---------------- Downloads ----------------
+
     /**
      * Newest first.
      */
@@ -57,42 +79,170 @@ public class OfflineMusicStore {
         return new ArrayList<>(mTracks);
     }
 
-    public synchronized OfflineTrack find(String videoId) {
+    public synchronized List<OfflineTrack> getTracks(boolean videos) {
+        List<OfflineTrack> result = new ArrayList<>();
         for (OfflineTrack track : mTracks) {
-            if (track.videoId.equals(videoId)) {
+            if (track.isVideo() == videos) {
+                result.add(track);
+            }
+        }
+        return result;
+    }
+
+    public synchronized OfflineTrack findByKey(String key) {
+        for (OfflineTrack track : mTracks) {
+            if (track.getKey().equals(key)) {
                 return track;
             }
         }
-
         return null;
     }
 
-    public synchronized boolean contains(String videoId) {
-        OfflineTrack track = find(videoId);
+    public synchronized boolean contains(String videoId, boolean isVideo) {
+        OfflineTrack track = findByKey(OfflineTrack.key(videoId, isVideo));
         return track != null && track.getAudioFile().exists();
     }
 
     public void add(OfflineTrack track) {
         synchronized (this) {
-            removeFromList(track.videoId);
+            removeFromList(track.getKey());
             mTracks.add(0, track);
             save();
         }
-
         notifyChanged();
     }
 
     public void delete(OfflineTrack track) {
+        boolean thumbnailInUse = false;
+
         synchronized (this) {
-            removeFromList(track.videoId);
+            removeFromList(track.getKey());
+            for (OfflineTrack other : mTracks) {
+                if (other.videoId.equals(track.videoId)) {
+                    thumbnailInUse = true; // the song and the video of the same clip share it
+                }
+            }
+            for (OfflinePlaylist playlist : mPlaylists) {
+                playlist.keys.remove(track.getKey());
+            }
             save();
+            savePlaylists();
         }
 
         deleteFile(track.getAudioFile());
-        deleteFile(track.getThumbnailFile());
-
+        if (!thumbnailInUse) {
+            deleteFile(track.getThumbnailFile());
+        }
         notifyChanged();
     }
+
+    // ---------------- Playlists ----------------
+
+    public synchronized List<OfflinePlaylist> getPlaylists() {
+        List<OfflinePlaylist> result = new ArrayList<>();
+        for (OfflinePlaylist playlist : mPlaylists) {
+            result.add(new OfflinePlaylist(playlist.id, playlist.name, new ArrayList<>(playlist.keys)));
+        }
+        return result;
+    }
+
+    public synchronized OfflinePlaylist getPlaylist(String id) {
+        for (OfflinePlaylist playlist : mPlaylists) {
+            if (playlist.id.equals(id)) {
+                return new OfflinePlaylist(playlist.id, playlist.name, new ArrayList<>(playlist.keys));
+            }
+        }
+        return null;
+    }
+
+    /**
+     * The downloads in a playlist, in its order.
+     */
+    public synchronized List<OfflineTrack> getPlaylistTracks(String id) {
+        List<OfflineTrack> result = new ArrayList<>();
+        OfflinePlaylist playlist = findPlaylist(id);
+        if (playlist != null) {
+            for (String key : playlist.keys) {
+                OfflineTrack track = findByKey(key);
+                if (track != null) {
+                    result.add(track);
+                }
+            }
+        }
+        return result;
+    }
+
+    public OfflinePlaylist createPlaylist(String name) {
+        OfflinePlaylist playlist = new OfflinePlaylist(UUID.randomUUID().toString(), name, new ArrayList<>());
+        synchronized (this) {
+            mPlaylists.add(playlist);
+            savePlaylists();
+        }
+        notifyChanged();
+        return playlist;
+    }
+
+    public void renamePlaylist(String id, String name) {
+        synchronized (this) {
+            for (int i = 0; i < mPlaylists.size(); i++) {
+                OfflinePlaylist playlist = mPlaylists.get(i);
+                if (playlist.id.equals(id)) {
+                    mPlaylists.set(i, new OfflinePlaylist(id, name, playlist.keys));
+                }
+            }
+            savePlaylists();
+        }
+        notifyChanged();
+    }
+
+    public void deletePlaylist(String id) {
+        synchronized (this) {
+            OfflinePlaylist playlist = findPlaylist(id);
+            if (playlist != null) {
+                mPlaylists.remove(playlist);
+            }
+            savePlaylists();
+        }
+        notifyChanged();
+    }
+
+    /**
+     * @return false if it was already there
+     */
+    public boolean addToPlaylist(String id, OfflineTrack track) {
+        synchronized (this) {
+            OfflinePlaylist playlist = findPlaylist(id);
+            if (playlist == null || playlist.keys.contains(track.getKey())) {
+                return false;
+            }
+            playlist.keys.add(track.getKey());
+            savePlaylists();
+        }
+        notifyChanged();
+        return true;
+    }
+
+    public void removeFromPlaylist(String id, OfflineTrack track) {
+        synchronized (this) {
+            OfflinePlaylist playlist = findPlaylist(id);
+            if (playlist != null) {
+                playlist.keys.remove(track.getKey());
+            }
+            savePlaylists();
+        }
+        notifyChanged();
+    }
+
+    private OfflinePlaylist findPlaylist(String id) {
+        for (OfflinePlaylist playlist : mPlaylists) {
+            if (playlist.id.equals(id)) {
+                return playlist;
+            }
+        }
+        return null;
+    }
+
+    // ---------------- Listeners ----------------
 
     /**
      * Listeners run on the main thread.
@@ -113,9 +263,11 @@ public class OfflineMusicStore {
         });
     }
 
-    private void removeFromList(String videoId) {
+    // ---------------- Persistence ----------------
+
+    private void removeFromList(String key) {
         for (int i = mTracks.size() - 1; i >= 0; i--) {
-            if (mTracks.get(i).videoId.equals(videoId)) {
+            if (mTracks.get(i).getKey().equals(key)) {
                 mTracks.remove(i);
             }
         }
@@ -129,8 +281,7 @@ public class OfflineMusicStore {
         }
 
         try {
-            byte[] data = readAll(index);
-            JSONArray array = new JSONArray(new String(data, StandardCharsets.UTF_8));
+            JSONArray array = new JSONArray(new String(readAll(index), StandardCharsets.UTF_8));
             for (int i = 0; i < array.length(); i++) {
                 OfflineTrack track = OfflineTrack.fromJson(array.getJSONObject(i));
                 if (track.getAudioFile().exists()) { // skip files removed outside of the app
@@ -142,28 +293,73 @@ public class OfflineMusicStore {
         }
     }
 
-    private void save() {
-        File index = new File(mDir, INDEX_NAME);
-        File temp = new File(mDir, INDEX_NAME + ".tmp");
+    private void loadPlaylists() {
+        File file = new File(mDir, PLAYLISTS_NAME);
 
+        if (!file.exists()) {
+            return;
+        }
+
+        try {
+            JSONArray array = new JSONArray(new String(readAll(file), StandardCharsets.UTF_8));
+            for (int i = 0; i < array.length(); i++) {
+                JSONObject item = array.getJSONObject(i);
+                List<String> keys = new ArrayList<>();
+                JSONArray items = item.optJSONArray("items");
+                if (items != null) {
+                    for (int j = 0; j < items.length(); j++) {
+                        keys.add(items.getString(j));
+                    }
+                }
+                mPlaylists.add(new OfflinePlaylist(item.getString("id"), item.optString("name"), keys));
+            }
+        } catch (IOException | JSONException e) {
+            Log.e(TAG, "Can't read the playlists: %s", e.getMessage());
+        }
+    }
+
+    private void save() {
         try {
             JSONArray array = new JSONArray();
             for (OfflineTrack track : mTracks) {
                 array.put(track.toJson());
             }
-
-            try (FileOutputStream out = new FileOutputStream(temp)) {
-                out.write(array.toString().getBytes(StandardCharsets.UTF_8));
-            }
-
-            // Replace atomically so a crash can't leave a half written index
-            if (!temp.renameTo(index)) {
-                deleteFile(index);
-                //noinspection ResultOfMethodCallIgnored
-                temp.renameTo(index);
-            }
+            writeAtomically(INDEX_NAME, array.toString());
         } catch (IOException | JSONException e) {
             Log.e(TAG, "Can't save the downloads index: %s", e.getMessage());
+        }
+    }
+
+    private void savePlaylists() {
+        try {
+            JSONArray array = new JSONArray();
+            for (OfflinePlaylist playlist : mPlaylists) {
+                array.put(new JSONObject()
+                        .put("id", playlist.id)
+                        .put("name", playlist.name)
+                        .put("items", new JSONArray(playlist.keys)));
+            }
+            writeAtomically(PLAYLISTS_NAME, array.toString());
+        } catch (IOException | JSONException e) {
+            Log.e(TAG, "Can't save the playlists: %s", e.getMessage());
+        }
+    }
+
+    /**
+     * Replaces the file atomically so a crash can't leave it half written.
+     */
+    private void writeAtomically(String name, String content) throws IOException {
+        File target = new File(mDir, name);
+        File temp = new File(mDir, name + ".tmp");
+
+        try (FileOutputStream out = new FileOutputStream(temp)) {
+            out.write(content.getBytes(StandardCharsets.UTF_8));
+        }
+
+        if (!temp.renameTo(target)) {
+            deleteFile(target);
+            //noinspection ResultOfMethodCallIgnored
+            temp.renameTo(target);
         }
     }
 

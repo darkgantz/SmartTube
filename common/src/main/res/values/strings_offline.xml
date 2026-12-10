@@ -19,4 +19,29 @@
     <string name="offline_next">Next</string>
     <string name="offline_previous">Previous</string>
     <string name="offline_back">Back</string>
+    <string name="offline_download_video">Download video (offline)</string>
+    <string name="offline_download_video_queued">Downloading video: %s</string>
+    <string name="offline_tab_music">Music</string>
+    <string name="offline_tab_videos">Videos</string>
+    <string name="offline_tab_playlists">Playlists</string>
+    <string name="offline_videos_empty">No videos yet. Long-press a video and choose Download video (offline).</string>
+    <string name="offline_playlists_empty">No playlists yet. Tap + to create one.</string>
+    <string name="offline_playlist_empty">This playlist is empty. Long-press a song or video and choose Add to playlist.</string>
+    <string name="offline_new_playlist">New playlist</string>
+    <string name="offline_playlist_name">Playlist name</string>
+    <string name="offline_create">Create</string>
+    <string name="offline_save">Save</string>
+    <string name="offline_add_to_playlist">Add to playlist</string>
+    <string name="offline_added_to">Added to %s</string>
+    <string name="offline_already_in">Already in %s</string>
+    <string name="offline_remove_from_playlist">Remove from playlist</string>
+    <string name="offline_rename">Rename</string>
+    <string name="offline_delete_playlist">Delete playlist</string>
+    <string name="offline_delete_download">Delete download</string>
+    <plurals name="offline_items_count">
+        <item quantity="one">%d item</item>
+        <item quantity="other">%d items</item>
+    </plurals>
+    <string name="offline_play_all">Play all</string>
+    <string name="offline_video_label">Video</string>
 </resources>

@@ -191,6 +191,13 @@
 
         <!-- Offline music (phone interface) -->
         <activity
+            android:name="com.liskovsoft.smartyoutubetv2.tv.ui.mobile.offline.MobileOfflineVideoActivity"
+            android:exported="false"
+            android:configChanges="screenSize|smallestScreenSize|screenLayout|orientation|layoutDirection|keyboardHidden"
+            android:screenOrientation="sensor"
+            android:theme="@style/Theme.SmartTube.Mobile"/>
+
+        <activity
             android:name="com.liskovsoft.smartyoutubetv2.tv.ui.mobile.offline.MobileDownloadsActivity"
             android:exported="false"
             android:configChanges="screenSize|smallestScreenSize|screenLayout|orientation|layoutDirection"

@@ -24,6 +24,7 @@
             android:src="@drawable/mobile_ic_back" />
 
         <TextView
+            android:id="@+id/mobile_downloads_title"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginStart="8dp"
@@ -31,7 +32,18 @@
             android:text="@string/offline_downloads"
             android:textColor="@color/mobile_on_background"
             android:textSize="20sp"
+            android:ellipsize="end"
+            android:maxLines="1"
             android:textStyle="bold" />
+
+        <ImageButton
+            android:id="@+id/mobile_add_button"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/offline_new_playlist"
+            android:src="@drawable/mobile_ic_add"
+            android:visibility="gone" />
 
         <ImageButton
             android:id="@+id/mobile_cast_button"
@@ -41,6 +53,17 @@
             android:contentDescription="@string/cast"
             android:src="@drawable/mobile_ic_cast" />
     </LinearLayout>
+
+    <com.google.android.material.tabs.TabLayout
+        android:id="@+id/mobile_downloads_tabs"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@color/mobile_background"
+        app:tabGravity="fill"
+        app:tabIndicatorColor="@color/mobile_primary"
+        app:tabMode="fixed"
+        app:tabSelectedTextColor="@color/mobile_on_background"
+        app:tabTextColor="@color/mobile_secondary_text" />
 
     <FrameLayout
         android:layout_width="match_parent"

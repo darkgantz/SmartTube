@@ -67,24 +67,31 @@ public class OfflineMusicManager {
     }
 
     public void download(Video video) {
+        download(video, false);
+    }
+
+    /**
+     * @param asVideo the video (up to 720p) with its audio, instead of the audio only
+     */
+    public void download(Video video, boolean asVideo) {
         if (video == null || video.videoId == null) {
             return;
         }
 
         String title = video.getTitle() != null ? video.getTitle() : video.videoId;
 
-        if (OfflineMusicStore.instance(mContext).contains(video.videoId)) {
+        if (OfflineMusicStore.instance(mContext).contains(video.videoId, asVideo)) {
             MessageHelpers.showMessage(mContext, mContext.getString(R.string.offline_already_downloaded, title));
             return;
         }
 
         synchronized (mQueued) {
-            if (!mQueued.add(video.videoId)) {
+            if (!mQueued.add(OfflineTrack.key(video.videoId, asVideo))) {
                 return; // already in the queue
             }
         }
 
-        MessageHelpers.showMessage(mContext, mContext.getString(R.string.offline_download_queued, title));
+        MessageHelpers.showMessage(mContext, mContext.getString(asVideo ? R.string.offline_download_video_queued : R.string.offline_download_queued, title));
 
         String videoId = video.videoId;
         String author = video.getAuthor();
@@ -92,17 +99,17 @@ public class OfflineMusicManager {
 
         mExecutor.execute(() -> {
             try {
-                downloadBlocking(videoId, title, author, thumbnailUrl);
+                downloadBlocking(videoId, title, author, thumbnailUrl, asVideo);
             } finally {
                 synchronized (mQueued) {
-                    mQueued.remove(videoId);
+                    mQueued.remove(OfflineTrack.key(videoId, asVideo));
                 }
             }
         });
     }
 
-    private void downloadBlocking(String videoId, String title, String author, String thumbnailUrl) {
-        int notificationId = NOTIFICATION_ID_BASE + (videoId.hashCode() & 0xfff);
+    private void downloadBlocking(String videoId, String title, String author, String thumbnailUrl, boolean asVideo) {
+        int notificationId = NOTIFICATION_ID_BASE + (OfflineTrack.key(videoId, asVideo).hashCode() & 0xfff);
         NotificationCompat.Builder notification = createNotification(title);
         showNotification(notificationId, notification.setProgress(0, 0, true));
 
@@ -139,7 +146,7 @@ public class OfflineMusicManager {
                         author = formatInfo.getAuthor();
                     }
 
-                    format = pickAudioFormat(formatInfo.getAdaptiveFormats());
+                    format = asVideo ? null : pickAudioFormat(formatInfo.getAdaptiveFormats()); // videos: SABR only
 
                     if (format != null) { // direct link
                         mimeType = format.getMimeType();
@@ -149,14 +156,16 @@ public class OfflineMusicManager {
                         durationMs = formatInfo.getMediaDurationMs();
                         audioFile = new File(store.getDir(), videoId + extension);
                     } else if (formatInfo.containsSabrFormats()) {
-                        temp = new File(store.getDir(), videoId + ".m4a.part");
-                        durationMs = new SabrAudioDownloader(mContext).download(formatInfo, temp, (doneMs, totalMs) -> {
+                        String extension = asVideo ? ".mp4" : ".m4a";
+                        mimeType = asVideo ? "video/mp4" : "audio/mp4";
+                        temp = new File(store.getDir(), videoId + extension + ".part");
+                        durationMs = new SabrDownloader(mContext).download(formatInfo, temp, asVideo, (doneMs, totalMs) -> {
                             if (totalMs > 0) {
                                 showNotification(notificationId, notification.setProgress(100, (int) Math.min(100, doneMs * 100 / totalMs), false));
                             }
                         });
                         size = temp.length();
-                        audioFile = new File(store.getDir(), videoId + ".m4a");
+                        audioFile = new File(store.getDir(), videoId + extension);
                     } else {
                         Log.e(TAG, "No audio for %s. dash=%s urlFormats=%s formats=%s", videoId,
                                 formatInfo.containsDashFormats(), formatInfo.containsUrlFormats(),

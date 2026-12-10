@@ -682,6 +682,14 @@ public class VideoMenuPresenter extends BaseMenuPresenter {
                             mDialogPresenter.closeDialog();
                         }
                 ));
+
+        mDialogPresenter.appendSingleButton(
+                UiOptionItem.from(getContext().getString(R.string.offline_download_video),
+                        optionItem -> {
+                            OfflineMusicManager.instance(getContext()).download(mVideo, true);
+                            mDialogPresenter.closeDialog();
+                        }
+                ));
     }
 
     private void appendPlayVideoButton() {

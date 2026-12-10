@@ -19,4 +19,29 @@
     <string name="offline_next">Siguiente</string>
     <string name="offline_previous">Anterior</string>
     <string name="offline_back">Volver</string>
+    <string name="offline_download_video">Descargar video (sin conexión)</string>
+    <string name="offline_download_video_queued">Descargando video: %s</string>
+    <string name="offline_tab_music">Música</string>
+    <string name="offline_tab_videos">Videos</string>
+    <string name="offline_tab_playlists">Listas</string>
+    <string name="offline_videos_empty">Todavía no hay videos. Mantén apretado un video y elige Descargar video (sin conexión).</string>
+    <string name="offline_playlists_empty">Todavía no tienes listas. Toca + para crear una.</string>
+    <string name="offline_playlist_empty">Esta lista está vacía. Mantén apretada una canción o video y elige Agregar a lista.</string>
+    <string name="offline_new_playlist">Nueva lista</string>
+    <string name="offline_playlist_name">Nombre de la lista</string>
+    <string name="offline_create">Crear</string>
+    <string name="offline_save">Guardar</string>
+    <string name="offline_add_to_playlist">Agregar a lista</string>
+    <string name="offline_added_to">Agregado a %s</string>
+    <string name="offline_already_in">Ya está en %s</string>
+    <string name="offline_remove_from_playlist">Quitar de la lista</string>
+    <string name="offline_rename">Renombrar</string>
+    <string name="offline_delete_playlist">Eliminar lista</string>
+    <string name="offline_delete_download">Eliminar descarga</string>
+    <plurals name="offline_items_count">
+        <item quantity="one">%d elemento</item>
+        <item quantity="other">%d elementos</item>
+    </plurals>
+    <string name="offline_play_all">Reproducir todo</string>
+    <string name="offline_video_label">Video</string>
 </resources>

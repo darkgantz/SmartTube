@@ -6,7 +6,7 @@ import org.json.JSONObject;
 import java.io.File;
 
 /**
- * An audio track saved on the device for offline listening.
+ * A song (audio only) or a video saved on the device to play without network.
  */
 public class OfflineTrack {
     public final String videoId;
@@ -30,6 +30,21 @@ public class OfflineTrack {
         this.sizeBytes = sizeBytes;
         this.durationMs = durationMs;
         this.downloadedAtMs = downloadedAtMs;
+    }
+
+    public boolean isVideo() {
+        return mimeType != null && mimeType.startsWith("video/");
+    }
+
+    /**
+     * Unique per download: the same video can be saved as a song and as a video.
+     */
+    public String getKey() {
+        return key(videoId, isVideo());
+    }
+
+    public static String key(String videoId, boolean isVideo) {
+        return isVideo ? videoId + "#video" : videoId;
     }
 
     public File getAudioFile() {

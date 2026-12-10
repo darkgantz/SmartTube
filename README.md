@@ -43,6 +43,8 @@ Se instala aparte de SmartTube (no lo reemplaza).
 - Identidad DarkGantz Lab: nombre, ícono, banner de TV y colores.
 - Paquete propio (`uy.darkgantz.tube`): convive con SmartTube y no recibe sus actualizaciones automáticas.
 - **Música sin conexión** (celular): mantené apretado un video → *Descargar audio*. Se guarda en la app y se escucha desde el botón de descargas (⬇) arriba a la derecha, aunque no tengas red, con controles en la notificación y la pantalla apagada.
+- **Videos sin conexión**: mantené apretado un video → *Descargar video (sin conexión)* (720p). Se ven en Descargas → Videos, sin internet.
+- **Listas sin conexión**: en Descargas → Listas tocá + para crear una; mantené apretada una canción o video → *Agregar a lista*. Se reproducen en orden, sin internet.
 - **Transmitir a la TV**: tocá el ícono de transmitir arriba, elegí tu TV y los videos que toques se reproducen en ella, con controles abajo (pausa, siguiente, adelantar). Encuentra solo la app DarkGantzTube de tu Google TV en el mismo Wi-Fi; con *Vincular con código de TV* también funciona con la app oficial de YouTube de cualquier Smart TV.
 
 En desarrollo: reproductor, búsqueda y menús táctiles.
