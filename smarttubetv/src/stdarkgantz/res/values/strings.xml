@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string translatable="false" name="app_name"><![CDATA[DarkGantzTube]]></string>
+    <string translatable="false" name="browse_title"><![CDATA[DarkGantzTube]]></string>
+    <!-- Must match android:authorities of VideoContentProvider (= applicationId) -->
+    <string translatable="false" name="search_authority">uy.darkgantz.tube</string>
+</resources>

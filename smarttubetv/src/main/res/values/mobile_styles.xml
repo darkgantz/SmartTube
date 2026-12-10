@@ -1,11 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Phone interface (ui/mobile) -->
+<!-- Phone interface (ui/mobile). Colors: DarkGantz Lab brand (darkgantz.uy) -->
 <resources>
-    <color name="mobile_background">#0F0F0F</color>
-    <color name="mobile_surface">#1C1C1C</color>
-    <color name="mobile_primary">#FF3D3D</color>
-    <color name="mobile_on_background">#F1F1F1</color>
-    <color name="mobile_secondary_text">#AAAAAA</color>
+    <color name="mobile_background">#050B18</color>
+    <color name="mobile_surface">#0C1627</color>
+    <color name="mobile_primary">#22A7FF</color>
+    <color name="mobile_on_background">#EAF1FD</color>
+    <color name="mobile_secondary_text">#8FA3C2</color>
+    <color name="mobile_on_primary">#04101F</color>
+    <color name="mobile_border">#1B2B46</color>
     <color name="mobile_badge_background">#CC000000</color>
     <color name="mobile_badge_live">#E62117</color>
 
@@ -14,6 +16,8 @@
         <item name="colorPrimaryVariant">@color/mobile_primary</item>
         <item name="colorSecondary">@color/mobile_primary</item>
         <item name="colorAccent">@color/mobile_primary</item>
+        <item name="colorOnPrimary">@color/mobile_on_primary</item>
+        <item name="colorOnSecondary">@color/mobile_on_primary</item>
         <item name="colorSurface">@color/mobile_surface</item>
         <item name="colorOnSurface">@color/mobile_on_background</item>
         <item name="android:colorBackground">@color/mobile_background</item>
@@ -27,6 +31,11 @@
     <style name="MobileRoundedCorners">
         <item name="cornerFamily">rounded</item>
         <item name="cornerSize">12dp</item>
+    </style>
+
+    <style name="MobileLogoCorners">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">8dp</item>
     </style>
 
     <style name="MobileCircle">

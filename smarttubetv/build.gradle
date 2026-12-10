@@ -132,6 +132,10 @@ android {
 
             def newApkName = sprintf("%s_%s_%s_%s.apk", [project, flavor, version, arch])
 
+            if (flavor == "darkgantz") {
+                newApkName = sprintf("DarkGantzTube_%s_%s.apk", [version, arch])
+            }
+
             // gradle 4.6 migration
             output.outputFileName = new File(newApkName)
         }
@@ -166,6 +170,12 @@ android {
         ststable {
             applicationId "org.smarttube.stable"
             targetSdkVersion project.properties.compileSdkVersion
+        }
+        // DarkGantzTube: own package (installs next to SmartTube), own branding, no SmartTube auto-updates
+        stdarkgantz {
+            applicationId "uy.darkgantz.tube"
+            targetSdkVersion project.properties.compileSdkVersion
+            matchingFallbacks = ['ststable'] // libraries don't know this flavor: use their stable variant
         }
         stfdroid {
             applicationId "app.smarttube.fdroid"

@@ -4,11 +4,15 @@ import android.content.res.Configuration;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.text.SpannableString;
+import android.text.Spanned;
+import android.text.style.ForegroundColorSpan;
 import android.view.View;
 import android.widget.Button;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
+import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
@@ -99,6 +103,8 @@ public class MobileBrowseActivity extends LeanbackActivity implements BrowseView
     }
 
     private void setupUi() {
+        styleAppTitle();
+
         findViewById(R.id.mobile_search_button).setOnClickListener(v -> SearchPresenter.instance(this).startSearch(null));
 
         mRefresh.setColorSchemeResources(R.color.mobile_primary);
@@ -133,6 +139,24 @@ public class MobileBrowseActivity extends LeanbackActivity implements BrowseView
                 }
             }
         });
+    }
+
+    /**
+     * DarkGantz Lab style: the "Gantz" part of the name in the accent color.
+     */
+    private void styleAppTitle() {
+        TextView title = findViewById(R.id.mobile_app_title);
+        String name = getString(R.string.app_name);
+        int start = name.indexOf("Gantz");
+
+        if (start == -1) {
+            return;
+        }
+
+        SpannableString styled = new SpannableString(name);
+        styled.setSpan(new ForegroundColorSpan(ContextCompat.getColor(this, R.color.mobile_primary)),
+                start, start + "Gantz".length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        title.setText(styled);
     }
 
     // ---------------- Video callbacks ----------------
